@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Navidad y Próspero Año Nuevo</title>
+    <!-- Importamos fuentes festivas de Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Mountains+of+Christmas:wght@700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --christmas-red: #c0392b;
+            --christmas-green: #27ae60;
+            --gold: #f1c40f;
+            --dark-bg: #0f172a;
+            --snow-color: rgba(255, 255, 255, 0.9);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1a253a 0%, #000000 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            color: white;
+            position: relative;
+        }
+
+        /* Canvas para la nieve */
+        #snow-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Contenedor principal */
+        .card-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 2rem;
+            max-width: 800px;
+            width: 90%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Títulos */
+        h1 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 3.5rem;
+            color: var(--christmas-red);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5), 0 0 20px rgba(192, 57, 43, 0.5);
+            margin-bottom: 1rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out forwards 0.5s;
+        }
+
+        .subtitle {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            color: var(--gold);
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out forwards 1s;
+        }
+
+        /* Marco de la imagen */
+        .image-frame {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 2rem;
+            padding: 10px;
+            background: linear-gradient(45deg, var(--christmas-red), var(--gold), var(--christmas-green));
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(241, 196, 15, 0.3);
+            transform: scale(0.9);
+            opacity: 0;
+            animation: popIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards 1.5s;
+        }
+
+        .image-wrapper {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 4/3; /* Mantiene una proporción agradable */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Asegura que la imagen cubra el espacio */
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .image-frame:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Cuenta regresiva */
+        .countdown-container {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out forwards 2s;
+        }
+
+        .countdown-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+
+        #countdown {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .time-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-value {
+            font-size: 2rem;
+            color: var(--gold);
+            font-family: 'Mountains of Christmas', cursive;
+        }
+
+        .time-label {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Decoraciones */
+        .ornament {
+            position: absolute;
+            font-size: 2rem;
+            animation: swing 3s ease-in-out infinite;
+        }
+        .ornament.left { top: -20px; left: 20px; animation-delay: 0s; }
+        .ornament.right { top: -20px; right: 20px; animation-delay: 1.5s; }
+
+        /* Animaciones Keyframes */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes swing {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        /* Responsivo */
+        @media (max-width: 600px) {
+            h1 { font-size: 2.5rem; }
+            .subtitle { font-size: 1.8rem; }
+            #countdown { gap: 0.8rem; }
+            .time-value { font-size: 1.5rem; }
+            .card-container { padding: 1.5rem; width: 95%; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="snow-canvas"></canvas>
+
+    <div class="card-container">
+        <!-- Adornos colgantes -->
+        <div class="ornament left">🎄</div>
+        <div class="ornament right">🎁</div>
+
+        <h1>¡Feliz Navidad!</h1>
+        <div class="subtitle">y Próspero Año Nuevo</div>
+
+        <div class="image-frame">
+            <div class="image-wrapper">
+                <!-- REFERENCIA A LA IMAGEN SUBIDA -->
+                <!-- Se añade onerror para mostrar un mensaje amigable si la imagen no se encuentra -->
+                <img src="colegio.png" alt="Tu imagen navideña" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1543589077-47d81606c1bf?q=80&w=1000&auto=format&fit=crop'; this.parentElement.innerHTML += '<p style=\'position:absolute; bottom:0; width:100%; background:rgba(0,0,0,0.7); color:white; font-size:10px; padding:5px;\'>Si no ves tu imagen, asegúrate de que image_8fedd8.png esté en la carpeta</p>'">
+            </div>
+        </div>
+
+        <p style="font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem; color: #eee; max-width: 600px; margin-left: auto; margin-right: auto;">
+            Que la magia de estas fiestas ilumine tu hogar y llene tu corazón de alegría, paz y esperanza.
+        </p>
+
+        <div class="countdown-container">
+            <div class="countdown-title">Tiempo para el Año Nuevo</div>
+            <div id="countdown">
+                <!-- El JS llenará esto -->
+                <div class="time-unit"><span class="time-value">--</span><span class="time-label">Días</span></div>
+                <div class="time-unit"><span class="time-value">--</span><span class="time-label">Horas</span></div>
+                <div class="time-unit"><span class="time-value">--</span><span class="time-label">Mins</span></div>
+                <div class="time-unit"><span class="time-value">--</span><span class="time-label">Segs</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- LÓGICA DE LA NIEVE ---
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * -height; // Empieza arriba fuera de pantalla
+                this.velocity = Math.random() * 2 + 1; // Velocidad de caída
+                this.size = Math.random() * 3 + 1; // Tamaño
+                this.drift = Math.random() * 1 - 0.5; // Movimiento lateral
+                this.opacity = Math.random() * 0.5 + 0.3;
+            }
+
+            update() {
+                this.y += this.velocity;
+                this.x += this.drift;
+
+                // Si llega al fondo, reiniciar
+                if (this.y > height) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        // Crear partículas
+        function initParticles() {
+            particles = [];
+            const particleCount = Math.min(width * 0.15, 150); // Ajustar cantidad según ancho pantalla
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+                // Distribuir inicial aleatoria en toda la pantalla
+                particles[i].y = Math.random() * height;
+            }
+        }
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateSnow);
+        }
+
+        initParticles();
+        animateSnow();
+
+        // --- CUENTA REGRESIVA ---
+        function updateCountdown() {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const nextYear = currentYear + 1;
+            const newYearDate = new Date(`January 1, ${nextYear} 00:00:00`);
+            
+            const diff = newYearDate - now;
+
+            if (diff <= 0) {
+                document.querySelector('.countdown-title').innerText = "¡FELIZ AÑO NUEVO!";
+                document.getElementById('countdown').innerHTML = `<div class="time-value" style="font-size:3rem; width:100%;">¡${nextYear}!</div>`;
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            const container = document.getElementById('countdown');
+            // Usamos selectores directos para actualizar solo el texto y evitar parpadeos
+            const values = container.querySelectorAll('.time-value');
+            if(values.length === 4) {
+                values[0].innerText = days;
+                values[1].innerText = hours.toString().padStart(2, '0');
+                values[2].innerText = minutes.toString().padStart(2, '0');
+                values[3].innerText = seconds.toString().padStart(2, '0');
+            }
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown(); // Llamada inicial
+    </script>
+</body>
+</html>
